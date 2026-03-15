@@ -8,6 +8,7 @@ import Categorie from './pages/Categorie';
 import Scenari from './pages/Scenari';
 import Report from './pages/Report';
 import Impostazioni from './pages/Impostazioni';
+import Pagamenti from './pages/Pagamenti';
 
 // Placeholder Pages components
 const PlaceholderPage = ({ title }) => (
@@ -30,7 +31,7 @@ const App = () => {
             <Route path="/cassa" element={<PlaceholderPage title="Posizione Cassa" />} />
             <Route path="/forecast" element={<Forecast />} />
             <Route path="/scadenziario" element={<Scadenziario />} />
-            <Route path="/pagamenti" element={<PlaceholderPage title="Pagamenti" />} />
+            <Route path="/pagamenti" element={<Pagamenti />} />
             <Route path="/categorie" element={<Categorie />} />
             <Route path="/scenari" element={<Scenari />} />
             <Route path="/report" element={<Report />} />

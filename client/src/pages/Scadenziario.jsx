@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Search, AlertTriangle, ArrowRight, X, Clock, User, TrendingDown, TrendingUp, AlertCircle, RefreshCw } from 'lucide-react';
+import { Download, Search, AlertTriangle, ArrowRight, X, Clock, User, TrendingDown, TrendingUp, AlertCircle, RefreshCw, Mail, CheckCircle2, ClipboardCopy } from 'lucide-react';
 
 // Helpers format
 const formatCurrency = (val) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val || 0);
@@ -17,6 +17,7 @@ const bucketDef = [
 ];
 
 const Scadenziario = () => {
+  const [activeTab, setActiveTab] = useState('aging'); // 'aging', 'dunning'
   const [kpis, setKpis] = useState({ totaleScaduto: 0, dsoMedio: 0, numScadute: 0, inScadenza7gg: 0 });
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,10 @@ const Scadenziario = () => {
   const [search, setSearch] = useState('');
   const [sortCol, setSortCol] = useState('due_date');
   const [sortOrder, setSortOrder] = useState('asc');
+
+  // Dunning UI States
+  const [dunningLogs, setDunningLogs] = useState({}); // { invoiceId: [logs...] }
+  const [generatingDunning, setGeneratingDunning] = useState(null); // ID fattura in corso di generazione
 
   // Customer Slide Over panel
   const [selectedPartner, setSelectedPartner] = useState(null);
@@ -96,6 +101,53 @@ const Scadenziario = () => {
     setSelectedPartner(null);
     setPartnerDetails(null);
   };
+
+  // --- DUNNING LOGIC ---
+  const fetchDunningLogs = async (invoiceId) => {
+    try {
+      const res = await fetch(`http://localhost:3001/api/dunning/${invoiceId}`);
+      const logs = await res.json();
+      setDunningLogs(prev => ({ ...prev, [invoiceId]: logs }));
+    } catch(e) { console.error("Error fetching logs", e); }
+  };
+
+  const handleGenerateDunning = async (invoice) => {
+    setGeneratingDunning(invoice.id);
+    try {
+      // 1. Get Template from API
+      const res = await fetch(`http://localhost:3001/api/dunning/generate/${invoice.id}`, { method: 'POST' });
+      const { subject, body } = await res.json();
+      
+      // 2. Copy to Clipboard
+      const textToCopy = `Oggetto: ${subject}\n\n${body}`;
+      await navigator.clipboard.writeText(textToCopy);
+      
+      // 3. Log into Backend
+      await fetch(`http://localhost:3001/api/dunning/log/${invoice.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method: 'copied_to_clipboard', details: 'Template Text Appunti' })
+      });
+
+      // 4. Update Logs Badge
+      fetchDunningLogs(invoice.id);
+      alert('Sollecito generato e copiato negli appunti! Il contatore è stato aggiornato.');
+    } catch(e) {
+      console.error("Dunning generation error", e);
+      alert('Impossibile generare il sollecito.');
+    } finally {
+      setGeneratingDunning(null);
+    }
+  };
+
+  // Carica i log dei solleciti per le fatture scadute attive
+  useEffect(() => {
+    if (activeTab === 'dunning') {
+       const overdue = invoices.filter(inv => inv.days_late > 0 && inv.type.includes('out'));
+       overdue.forEach(inv => fetchDunningLogs(inv.id));
+    }
+  }, [activeTab, invoices]);
+  // --- END DUNNING LOGIC ---
 
   // Raggruppa in bucket per rendering tabella
   const getGroupedInvoices = () => {
@@ -183,7 +235,30 @@ const Scadenziario = () => {
         </div>
       </div>
 
-      {/* KPI SECTION */}
+      {/* INTESTAZIONE TABS */}
+      <div className="flex items-center gap-6 border-b border-gray-200 mb-6">
+        <button 
+          onClick={() => setActiveTab('aging')}
+          className={`pb-3 text-sm font-medium transition-colors relative ${activeTab === 'aging' ? 'text-olive' : 'text-charcoal/50 hover:text-charcoal'}`}
+        >
+          Elenco Scadenze
+          {activeTab === 'aging' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-olive rounded-t"></div>}
+        </button>
+        <button 
+          onClick={() => setActiveTab('dunning')}
+          className={`pb-3 text-sm font-medium transition-colors relative ${activeTab === 'dunning' ? 'text-olive' : 'text-charcoal/50 hover:text-charcoal'}`}
+        >
+          Centro Solleciti
+          {activeTab === 'dunning' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-olive rounded-t"></div>}
+          <span className="ml-2 bg-red-100 text-red-700 py-0.5 px-2 rounded-full text-xs font-bold">
+            {invoices.filter(inv => inv.days_late > 0 && inv.type.includes('out')).length}
+          </span>
+        </button>
+      </div>
+
+      {activeTab === 'aging' && (
+        <>
+          {/* KPI SECTION */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div className="bg-white rounded p-5 shadow-sm border border-gray-100">
           <h3 className="text-sm font-medium text-charcoal/70 mb-1">Totale Scaduto</h3>
@@ -276,6 +351,74 @@ const Scadenziario = () => {
           </table>
         </div>
       </div>
+      </>
+      )}
+
+      {/* TAB SOLLECITI (DUNNING) */}
+      {activeTab === 'dunning' && (
+        <div className="bg-white shadow-sm border border-gray-100 rounded-lg flex-1 overflow-hidden p-6 pb-10">
+          <div className="mb-6 border-b border-gray-100 pb-4">
+             <h2 className="text-xl font-serif text-olive flex items-center gap-2"><Mail size={20}/> Centro Gestione Solleciti</h2>
+             <p className="text-sm text-charcoal/60 mt-1">Gestisci le comunicazioni per i crediti scaduti. Le email includono il template ufficiale e le coordinate bancarie.</p>
+          </div>
+
+          <div className="space-y-6">
+            {Object.entries(invoices.filter(inv => inv.days_late > 0 && inv.type.includes('out')).reduce((acc, inv) => {
+               const p = inv.partner_name || 'Sconosciuto';
+               if (!acc[p]) acc[p] = [];
+               acc[p].push(inv);
+               return acc;
+            }, {})).map(([partnerName, partnerInvoices]) => (
+              <div key={partnerName} className="border border-gray-200 rounded-lg p-5">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-medium text-charcoal flex items-center gap-2"><User size={18} className="text-olive"/> {partnerName}</h3>
+                  <span className="text-sm font-bold bg-gray-100 px-3 py-1 rounded text-charcoal/80">Esposizione: {formatCurrency(partnerInvoices.reduce((sum, i) => sum + i.amount_residual, 0))}</span>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {partnerInvoices.map(inv => {
+                    const logs = dunningLogs[inv.id] || [];
+                    const hasLogs = logs.length > 0;
+                    const isGenerating = generatingDunning === inv.id;
+
+                    return (
+                      <div key={inv.id} className={`p-4 rounded border transition-colors relative ${hasLogs ? 'bg-orange-50/50 border-orange-200' : 'bg-red-50/30 border-red-100'}`}>
+                        {hasLogs && <div className="absolute -top-2 -right-2 bg-orange-500 text-white w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold shadow-sm">{logs.length}</div>}
+                        
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="font-medium text-charcoal">{inv.origin || `DOC-${inv.id}`}</span>
+                          <span className="font-bold text-semantic-red">{formatCurrency(inv.amount_residual)}</span>
+                        </div>
+                        <div className="text-xs text-charcoal/60 mb-4">
+                          <p>Scaduta il: <strong>{formatDate(inv.due_date)}</strong> <span className="text-semantic-red">({inv.days_late}gg fa)</span></p>
+                          {hasLogs && <p className="mt-1 flex items-center gap-1 text-orange-600"><CheckCircle2 size={12}/> Ultimo: {new Date(logs[0].sent_at).toLocaleDateString('it-IT')}</p>}
+                        </div>
+                        
+                        <button 
+                          onClick={() => handleGenerateDunning(inv)}
+                          disabled={isGenerating}
+                          className="w-full py-2 bg-white border border-gray-200 rounded text-xs font-medium text-charcoal hover:bg-gray-50 flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
+                        >
+                          {isGenerating ? <RefreshCw size={14} className="animate-spin text-olive" /> : <ClipboardCopy size={14} className="text-olive" />}
+                          {isGenerating ? 'Generazione...' : 'Copia Testo Sollecito'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            
+            {invoices.filter(inv => inv.days_late > 0 && inv.type.includes('out')).length === 0 && (
+              <div className="text-center py-12 text-charcoal/50">
+                 <CheckCircle2 size={48} className="mx-auto mb-4 text-semantic-green/40"/>
+                 <p className="text-lg font-medium text-charcoal/70">Nessuna fattura cliente scaduta.</p>
+                 <p className="text-sm">Tutti i crediti sono regolari o i pagamenti sono in linea.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* SCHEDA CLIENTE SLIDE-OVER */}
       {selectedPartner && (

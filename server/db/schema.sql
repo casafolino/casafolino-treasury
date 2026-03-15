@@ -99,3 +99,11 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+CREATE TABLE IF NOT EXISTS dunning_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_id INTEGER,
+  sent_at TEXT,
+  method TEXT,
+  details TEXT,
+  FOREIGN KEY(invoice_id) REFERENCES invoices(id)
+);
