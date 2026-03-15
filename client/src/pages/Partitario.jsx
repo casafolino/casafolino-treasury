@@ -217,7 +217,7 @@ const Partitario = () => {
                 {/* TAB CONTENT: LEDGER */}
                 {activeTab === 'ledger' && (
                     <div className="flex-1 overflow-y-auto p-4 bg-[#fcfbf9]">
-                        <table className="w-full text-left text-sm">
+                        <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                             <thead className="text-xs uppercase text-charcoal/50 sticky top-0 bg-[#fcfbf9] shadow-sm">
                                 <tr>
                                     <th className="py-2 px-3 font-medium">Data</th>
@@ -246,14 +246,14 @@ const Partitario = () => {
                                     ))
                                 )}
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 )}
 
                 {/* TAB CONTENT: APERTE */}
                 {activeTab === 'invoices' && (
                      <div className="flex-1 overflow-y-auto p-4 bg-[#fcfbf9]">
-                        <table className="w-full text-left text-sm">
+                        <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                             <thead className="text-xs uppercase text-charcoal/50 sticky top-0 bg-[#fcfbf9] shadow-sm">
                                 <tr>
                                     <th className="py-2 px-3 font-medium">Doc/Rif</th>
@@ -281,14 +281,14 @@ const Partitario = () => {
                                     ))
                                 )}
                             </tbody>
-                        </table>
+                        </table></div>
                      </div>
                 )}
 
                 {/* TAB CONTENT: PAGAMENTI BANCARI */}
                 {activeTab === 'payments' && (
                      <div className="flex-1 overflow-y-auto p-4 bg-[#fcfbf9]">
-                        <table className="w-full text-left text-sm">
+                        <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                             <thead className="text-xs uppercase text-charcoal/50 sticky top-0 bg-[#fcfbf9] shadow-sm">
                                 <tr>
                                     <th className="py-2 px-3 font-medium">Data</th>
@@ -316,7 +316,7 @@ const Partitario = () => {
                                     ))
                                 )}
                             </tbody>
-                        </table>
+                        </table></div>
                      </div>
                 )}
 

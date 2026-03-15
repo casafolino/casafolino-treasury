@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Wallet,
@@ -10,7 +10,8 @@ import {
   Tags,
   FlaskConical,
   FileSpreadsheet,
-  Settings
+  Settings,
+  X
 } from 'lucide-react';
 
 const menuItems = [
@@ -26,11 +27,16 @@ const menuItems = [
   { label: 'Impostazioni', path: '/settings', icon: Settings },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ isOpen, setIsOpen }) => {
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 h-screen flex flex-col fixed left-0 top-0">
-      <div className="p-6 border-b border-gray-100">
+    <aside className={`bg-white border-r border-gray-200 h-[100dvh] flex flex-col fixed left-0 top-0 z-50 w-64 transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <div className="p-6 border-b border-gray-100 flex justify-between items-center">
         <h1 className="font-serif text-2xl font-bold text-olive">CasaFolino<br/><span className="text-lg font-sans font-normal text-charcoal/70">Treasury</span></h1>
+        
+        {/* Pulsante chiudi (visibile solo su mobile) */}
+        <button onClick={() => setIsOpen(false)} className="lg:hidden p-2 text-charcoal/50 hover:bg-gray-100 rounded-full">
+           <X size={20} />
+        </button>
       </div>
       
       <nav className="flex-1 overflow-y-auto py-4">
@@ -39,6 +45,7 @@ const Sidebar = () => {
             <li key={item.path}>
               <NavLink
                 to={item.path}
+                onClick={() => setIsOpen(false)} // Chiudi al click su mobile
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded transition-colors ${
                     isActive

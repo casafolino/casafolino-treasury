@@ -241,7 +241,7 @@ const Dashboard = () => {
             <ArrowDownCircle size={20} className="text-olive" /> Top 5 Crediti da Incassare
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-charcoal/60">
                   <th className="pb-3 font-medium">Cliente</th>
@@ -272,7 +272,7 @@ const Dashboard = () => {
                   <tr><td colSpan="4" className="py-6 text-center text-charcoal/50">Nessuna fattura cliente aperta.</td></tr>
                 )}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
 
@@ -282,7 +282,7 @@ const Dashboard = () => {
             <ArrowUpCircle size={20} className="text-semantic-red" /> Top 5 Debiti da Pagare
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-charcoal/60">
                   <th className="pb-3 font-medium">Fornitore</th>
@@ -313,7 +313,7 @@ const Dashboard = () => {
                   <tr><td colSpan="4" className="py-6 text-center text-charcoal/50">Nessuna passività registrata.</td></tr>
                 )}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
 

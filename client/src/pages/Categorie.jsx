@@ -252,7 +252,7 @@ const Categorie = () => {
                 <h3 className="font-medium text-charcoal">Riepilogo {period === 'month' ? 'Mese' : period === 'quarter' ? 'Trimestre' : 'Anno'} Attuale</h3>
              </div>
              <div className="overflow-x-auto">
-               <table className="w-full text-left text-sm">
+               <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                  <thead>
                    <tr className="bg-white border-b border-gray-100 text-charcoal/60">
                      <th className="py-3 px-4 font-medium">Categoria</th>
@@ -281,7 +281,7 @@ const Categorie = () => {
                      <tr><td colSpan="3" className="py-6 text-center text-charcoal/50">Nessun movimento nel periodo selezionato.</td></tr>
                    )}
                  </tbody>
-               </table>
+               </table></div>
              </div>
            </div>
 
@@ -301,7 +301,7 @@ const Categorie = () => {
            
            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
              <div className="overflow-x-auto">
-               <table className="w-full text-left text-sm">
+               <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                  <thead>
                    <tr className="bg-gray-50 border-b border-gray-200 text-charcoal/70">
                      <th className="py-3 px-4 font-medium">Colore & Nome</th>
@@ -350,7 +350,7 @@ const Categorie = () => {
                      </tr>
                    ))}
                  </tbody>
-               </table>
+               </table></div>
              </div>
            </div>
         </div>

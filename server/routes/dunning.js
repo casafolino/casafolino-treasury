@@ -1,5 +1,6 @@
 import express from 'express';
 import db from '../db/database.js';
+import nodemailer from 'nodemailer';
 
 const router = express.Router();
 
@@ -53,6 +54,50 @@ router.post('/log/:invoiceId', (req, res) => {
           .run(req.params.invoiceId, method || 'unknown', details || '');
         
         res.json({ success: true, id: result.lastInsertRowid });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// POST /api/dunning/send-email/:invoiceId
+router.post('/send-email/:invoiceId', async (req, res) => {
+    try {
+        const id = req.params.invoiceId;
+        const { to, subject, body } = req.body;
+
+        if (!to || !subject || !body) {
+            return res.status(400).json({ error: "Mancano parametri (to, subject, body)" });
+        }
+
+        const host = process.env.SMTP_HOST;
+        const port = process.env.SMTP_PORT || 587;
+        const user = process.env.SMTP_USER;
+        const pass = process.env.SMTP_PASS;
+
+        if (!host || !user || !pass) {
+            return res.status(500).json({ error: "Credenziali SMTP non configurate in .env" });
+        }
+
+        const transporter = nodemailer.createTransport({
+            host,
+            port,
+            secure: port == 465, // true for 465, false for other ports
+            auth: { user, pass },
+        });
+
+        // Send mail
+        const info = await transporter.sendMail({
+            from: `"CasaFolino Treasury" <${user}>`,
+            to,
+            subject,
+            text: body,
+        });
+
+        // Logga l'azione
+        db.prepare('INSERT INTO dunning_logs (invoice_id, sent_at, method, details) VALUES (?, datetime("now"), ?, ?)')
+          .run(id, 'smtp_email', `Inviata a ${to} (Message-ID: ${info.messageId})`);
+
+        res.json({ success: true, messageId: info.messageId });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }

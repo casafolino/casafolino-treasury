@@ -419,7 +419,7 @@ const Scenari = () => {
             <div className="bg-white p-5 rounded-lg shadow-sm border border-gray-100 flex flex-col mt-6 mb-6">
                 <h3 className="font-medium text-charcoal mb-4">Confronto Saldo per Mese (Fine Mese)</h3>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
+                    <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
                         <thead>
                             <tr className="border-b border-gray-200 text-charcoal/70 bg-gray-50">
                                 <th className="py-2 px-3 font-medium">Fine Mese</th>
@@ -460,7 +460,7 @@ const Scenari = () => {
                                 ));
                             })()}
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
         )}

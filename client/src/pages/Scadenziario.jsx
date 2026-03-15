@@ -32,6 +32,7 @@ const Scadenziario = () => {
   // Dunning UI States
   const [dunningLogs, setDunningLogs] = useState({}); // { invoiceId: [logs...] }
   const [generatingDunning, setGeneratingDunning] = useState(null); // ID fattura in corso di generazione
+  const [sendingEmail, setSendingEmail] = useState(null); // ID fattura per caricamento email
 
   // Customer Slide Over panel
   const [selectedPartner, setSelectedPartner] = useState(null);
@@ -137,6 +138,39 @@ const Scadenziario = () => {
       alert('Impossibile generare il sollecito.');
     } finally {
       setGeneratingDunning(null);
+    }
+  };
+
+  const handleSendEmail = async (invoice) => {
+    // Basic fallback logic per l'email visto che non la importiamo palesemente da odoo ancora
+    const fallbackEmail = `contabilita@${invoice.partner_name.replace(/[^a-zA-Z]/g, '').toLowerCase()}.it`;
+    const emailTarget = window.prompt("Conferma indirizzo email del cliente a cui inviare il sollecito:", fallbackEmail);
+    if(!emailTarget) return;
+
+    setSendingEmail(invoice.id);
+    try {
+      // Genera draft
+      const resTemp = await fetch(`http://localhost:3001/api/dunning/generate/${invoice.id}`, { method: 'POST' });
+      const { subject, body } = await resTemp.json();
+
+      // Invia via SMTP
+      const resSend = await fetch(`http://localhost:3001/api/dunning/send-email/${invoice.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: emailTarget, subject, body })
+      });
+      
+      const sendResult = await resSend.json();
+      if (resSend.ok && sendResult.success) {
+         fetchDunningLogs(invoice.id);
+         alert('Email inviata con successo al server SMTP!');
+      } else {
+         alert('Errore invio email: ' + (sendResult.error || 'Server non configurato.'));
+      }
+    } catch(e) {
+      alert('Impossibile contattare il server email.');
+    } finally {
+      setSendingEmail(null);
     }
   };
 
@@ -288,7 +322,7 @@ const Scadenziario = () => {
       {/* TABELLA E BUCKET AGING */}
       <div className="bg-white shadow-sm border border-gray-100 rounded-lg flex-1 overflow-hidden flex flex-col">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
+          <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm border-collapse">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr className="text-charcoal/70">
                 <th className="py-3 px-4 font-medium min-w-[120px]">Numero</th>
@@ -348,7 +382,7 @@ const Scadenziario = () => {
                 </React.Fragment>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
       </>
@@ -394,14 +428,25 @@ const Scadenziario = () => {
                           {hasLogs && <p className="mt-1 flex items-center gap-1 text-orange-600"><CheckCircle2 size={12}/> Ultimo: {new Date(logs[0].sent_at).toLocaleDateString('it-IT')}</p>}
                         </div>
                         
-                        <button 
-                          onClick={() => handleGenerateDunning(inv)}
-                          disabled={isGenerating}
-                          className="w-full py-2 bg-white border border-gray-200 rounded text-xs font-medium text-charcoal hover:bg-gray-50 flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
-                        >
-                          {isGenerating ? <RefreshCw size={14} className="animate-spin text-olive" /> : <ClipboardCopy size={14} className="text-olive" />}
-                          {isGenerating ? 'Generazione...' : 'Copia Testo Sollecito'}
-                        </button>
+                        <div className="flex gap-2 mt-4">
+                          <button 
+                            onClick={() => handleGenerateDunning(inv)}
+                            disabled={isGenerating || sendingEmail === inv.id}
+                            className="flex-1 py-2 bg-white border border-gray-200 rounded text-xs font-medium text-charcoal hover:bg-gray-50 flex justify-center items-center gap-1.5 shadow-sm disabled:opacity-50 transition-colors"
+                          >
+                            {isGenerating ? <RefreshCw size={14} className="animate-spin text-olive" /> : <ClipboardCopy size={14} className="text-olive" />}
+                            Testo
+                          </button>
+                          
+                          <button 
+                            onClick={() => handleSendEmail(inv)}
+                            disabled={sendingEmail === inv.id || isGenerating}
+                            className="flex-1 py-2 bg-olive border border-olive rounded text-xs font-medium text-white hover:bg-olive/90 flex justify-center items-center gap-1.5 shadow-sm disabled:opacity-50 transition-colors"
+                          >
+                            {sendingEmail === inv.id ? <RefreshCw size={14} className="animate-spin text-white" /> : <Mail size={14} className="text-white" />}
+                            Invia Email
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

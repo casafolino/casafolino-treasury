@@ -133,7 +133,7 @@ const PosizioneCassa = () => {
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
             <thead className="bg-[#fcfbf9] text-charcoal/60 uppercase text-xs border-b border-gray-100">
               <tr>
                 <th className="px-6 py-4 font-medium">Data</th>
@@ -176,7 +176,7 @@ const PosizioneCassa = () => {
                 ))
               )}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

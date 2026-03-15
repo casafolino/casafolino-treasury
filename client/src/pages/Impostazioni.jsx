@@ -345,7 +345,7 @@ const Impostazioni = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-charcoal/70 bg-gray-50 uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-4 font-medium">Nome Costo</th>
@@ -395,7 +395,7 @@ const Impostazioni = () => {
                 ))
               )}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

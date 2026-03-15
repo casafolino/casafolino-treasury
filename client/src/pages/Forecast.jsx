@@ -276,7 +276,7 @@ const Forecast = () => {
            {loading ? (
              <div className="p-8 text-center text-charcoal/50">Calcolo tabelle in corso...</div>
            ) : (
-             <table className="w-full text-left text-sm border-collapse">
+             <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm border-collapse">
                <thead>
                  <tr className="bg-white border-b border-gray-100 text-charcoal/60">
                    <th className="py-3 px-4 font-medium w-1/4">Periodo</th>
@@ -299,7 +299,7 @@ const Forecast = () => {
                    <tr><td colSpan="5" className="py-6 text-center text-charcoal/50">Nessun dato previsionale generato.</td></tr>
                  )}
                </tbody>
-             </table>
+             </table></div>
            )}
         </div>
       </div>

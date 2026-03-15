@@ -175,7 +175,7 @@ const Pagamenti = () => {
       {/* TABELLA BUCKET */}
       <div className="bg-white shadow-sm border border-gray-100 rounded-lg flex-1 overflow-hidden flex flex-col pb-10">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
+          <div className="overflow-x-auto w-full"><table className="w-full text-left text-sm border-collapse">
             <thead className="bg-gray-50 border-b border-gray-100 uppercase text-[10px] tracking-wider text-charcoal/60">
               <tr>
                 <th className="py-3 px-4 font-medium min-w-[120px]">Numero</th>
@@ -233,7 +233,7 @@ const Pagamenti = () => {
                 </React.Fragment>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

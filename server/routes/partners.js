@@ -173,9 +173,102 @@ router.get('/:id/payments', (req, res) => {
 // GET /api/partners/:id/export-pdf
 router.get('/:id/export-pdf', (req, res) => {
     try {
-        // [To be implemented similar to reports.js]
-        res.status(501).send("Implementazione PDF in arrivo");
-    } catch(e) {}
+        const partner = db.prepare(`SELECT * FROM partners WHERE id = ?`).get(req.params.id);
+        if(!partner) return res.status(404).json({error: 'Non trovato'});
+
+        // Recuperiamo il ledger esattamente come la rotta JSON
+        const in_out_invoices = db.prepare(`
+            SELECT date, origin as doc_ref, type as doc_type, 
+                   IIF(type IN ('out_invoice', 'out_refund'), amount_total, 0) as dare, 
+                   IIF(type IN ('in_invoice', 'in_refund'), amount_total, 0) as avere 
+            FROM invoices WHERE partner_id = ?
+        `).all(partner.odoo_id);
+
+        const bank_movs = db.prepare(`
+            SELECT date, ref as doc_ref, 'bank_movement' as doc_type, 
+                   IIF(amount < 0, ABS(amount), 0) as dare, 
+                   IIF(amount > 0, amount, 0) as avere 
+            FROM bank_movements WHERE partner_name = ?
+        `).all(partner.name);
+
+        let ledger = [...in_out_invoices, ...bank_movs].map(r => ({
+            ...r,
+            doc_type_label: r.doc_type === 'out_invoice' ? 'Fattura Cliente' 
+                          : r.doc_type === 'in_invoice' ? 'Fattura Fornitore' 
+                          : r.doc_type === 'bank_movement' && r.dare > 0 ? 'Pagamento Emesso'
+                          : r.doc_type === 'bank_movement' && r.avere > 0 ? 'Incasso Ricevuto'
+                          : r.doc_type
+        }));
+        ledger.sort((a,b) => new Date(a.date) - new Date(b.date));
+        
+        let progressivo = 0;
+        ledger = ledger.map(l => {
+            progressivo += (l.dare - l.avere);
+            return { ...l, saldo: progressivo };
+        });
+
+        // Crea PDF
+        const doc = new PDFDocument({ margin: 40, size: 'A4' });
+        const filename = `Partitario_${partner.name.replace(/\s+/g, '_')}_${new Date().getTime()}.pdf`;
+
+        res.setHeader('Content-disposition', `attachment; filename="${filename}"`);
+        res.setHeader('Content-type', 'application/pdf');
+
+        doc.pipe(res);
+
+        // Header
+        doc.fontSize(20).text(`Partitario Contabile`, { align: 'center' });
+        doc.moveDown();
+        doc.fontSize(12).font('Helvetica-Bold').text(`Partner: ${partner.name}`);
+        if (partner.vat) doc.font('Helvetica').text(`P.IVA/CF: ${partner.vat}`);
+        doc.text(`Data Stampa: ${new Date().toLocaleDateString('it-IT')}`);
+        doc.moveDown(2);
+
+        // Table Header
+        const startY = doc.y;
+        doc.font('Helvetica-Bold').fontSize(10);
+        doc.text('Data', 40, startY, { width: 60 });
+        doc.text('Documento', 100, startY, { width: 120 });
+        doc.text('Causale', 220, startY, { width: 100 });
+        doc.text('Dare', 320, startY, { width: 70, align: 'right' });
+        doc.text('Avere', 390, startY, { width: 70, align: 'right' });
+        doc.text('Saldo', 460, startY, { width: 80, align: 'right' });
+        
+        doc.moveTo(40, startY + 15).lineTo(550, startY + 15).stroke();
+        
+        let currentY = startY + 25;
+        doc.font('Helvetica').fontSize(9);
+
+        const formatCurr = (val) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val);
+
+        ledger.forEach((r) => {
+            if (currentY > 750) {
+                doc.addPage();
+                currentY = 50;
+            }
+            const dateStr = new Date(r.date).toLocaleDateString('it-IT');
+            const docRef = r.doc_ref || '-';
+            
+            doc.text(dateStr, 40, currentY, { width: 60 });
+            doc.text(docRef, 100, currentY, { width: 120 });
+            doc.text(r.doc_type_label, 220, currentY, { width: 100 });
+            doc.text(r.dare > 0 ? formatCurr(r.dare) : '-', 320, currentY, { width: 70, align: 'right' });
+            doc.text(r.avere > 0 ? formatCurr(r.avere) : '-', 390, currentY, { width: 70, align: 'right' });
+            
+            // Colore saldo (PDFKit supporta fill color, ma per semplicità teniamo nero)
+            doc.text(formatCurr(r.saldo), 460, currentY, { width: 80, align: 'right' });
+            
+            currentY += 15;
+        });
+
+        doc.moveTo(40, currentY + 5).lineTo(550, currentY + 5).stroke();
+        doc.font('Helvetica-Bold').fontSize(11).text(`Saldo Finale: ${formatCurr(progressivo)}`, 40, currentY + 15, { align: 'right' });
+
+        doc.end();
+
+    } catch(e) { 
+        res.status(500).json({error: e.message}); 
+    }
 });
 
 // GET /api/partners/:id — KPI profilazione
