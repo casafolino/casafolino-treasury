@@ -1,0 +1,39 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Sidebar from './components/Sidebar';
+import Dashboard from './pages/Dashboard';
+
+// Placeholder Pages components
+const PlaceholderPage = ({ title }) => (
+  <div className="p-8">
+    <h1 className="text-3xl font-serif text-olive mb-6">{title}</h1>
+    <div className="bg-white rounded p-6 shadow-sm border border-gray-100">
+      <p className="text-charcoal/70">Sezione {title} in fase di sviluppo.</p>
+    </div>
+  </div>
+);
+
+const App = () => {
+  return (
+    <Router>
+      <div className="flex min-h-screen bg-beige font-sans text-charcoal">
+        <Sidebar />
+        <main className="flex-1 ml-64">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/cassa" element={<PlaceholderPage title="Posizione Cassa" />} />
+            <Route path="/forecast" element={<PlaceholderPage title="Forecast" />} />
+            <Route path="/scadenziario" element={<PlaceholderPage title="Scadenziario" />} />
+            <Route path="/pagamenti" element={<PlaceholderPage title="Pagamenti" />} />
+            <Route path="/categorie" element={<PlaceholderPage title="Categorie" />} />
+            <Route path="/scenari" element={<PlaceholderPage title="Scenari" />} />
+            <Route path="/report" element={<PlaceholderPage title="Report" />} />
+            <Route path="/impostazioni" element={<PlaceholderPage title="Impostazioni" />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
+};
+
+export default App;

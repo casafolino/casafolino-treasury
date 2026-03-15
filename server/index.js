@@ -1,0 +1,26 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import db from './db/database.js'; // Inizializza il database
+
+// Load environment variables
+dotenv.config({ path: '../.env' }); // Load from root dir or just .env
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+
+// Verifica di health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: "ok" });
+});
+
+// Start the server
+app.listen(PORT, () => {
+  console.log(`🚀 Server in esecuzione su http://localhost:${PORT}`);
+});
