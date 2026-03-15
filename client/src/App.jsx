@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
+import Scadenziario from './pages/Scadenziario';
 import Impostazioni from './pages/Impostazioni';
 
 // Placeholder Pages components
@@ -24,7 +25,7 @@ const App = () => {
             <Route path="/" element={<Dashboard />} />
             <Route path="/cassa" element={<PlaceholderPage title="Posizione Cassa" />} />
             <Route path="/forecast" element={<PlaceholderPage title="Forecast" />} />
-            <Route path="/scadenziario" element={<PlaceholderPage title="Scadenziario" />} />
+            <Route path="/scadenziario" element={<Scadenziario />} />
             <Route path="/pagamenti" element={<PlaceholderPage title="Pagamenti" />} />
             <Route path="/categorie" element={<PlaceholderPage title="Categorie" />} />
             <Route path="/scenari" element={<PlaceholderPage title="Scenari" />} />

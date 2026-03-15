@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import db from './db/database.js'; // Inizializza il database
 import syncRoutes from './routes/sync.js';
 import dashboardRoutes from './routes/dashboard.js';
+import receivablesRoutes from './routes/receivables.js';
 import syncScheduler from './services/sync-scheduler.js';
 
 // Load environment variables
@@ -21,6 +22,7 @@ app.use(express.json());
 // API Routes
 app.use('/api/sync', syncRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/receivables', receivablesRoutes);
 
 // Verifica di health check
 app.get('/api/health', (req, res) => {
