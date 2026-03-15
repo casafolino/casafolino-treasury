@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import db from './db/database.js'; // Inizializza il database
+import syncRoutes from './routes/sync.js';
+import syncScheduler from './services/sync-scheduler.js';
 
 // Load environment variables
 dotenv.config({ path: '../.env' }); // Load from root dir or just .env
@@ -15,6 +17,9 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
+// API Routes
+app.use('/api/sync', syncRoutes);
+
 // Verifica di health check
 app.get('/api/health', (req, res) => {
   res.json({ status: "ok" });
@@ -23,4 +28,6 @@ app.get('/api/health', (req, res) => {
 // Start the server
 app.listen(PORT, () => {
   console.log(`🚀 Server in esecuzione su http://localhost:${PORT}`);
+  // Avvia lo scheduler Odoo in background
+  syncScheduler.start();
 });
