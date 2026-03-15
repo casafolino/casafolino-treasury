@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import initDefaultCategories from './init-categories.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,8 +19,11 @@ try {
   const schema = fs.readFileSync(schemaPath, 'utf8');
   db.exec(schema);
   console.log('✅ Schema del database applicato con successo.');
+  
+  // Popola categorie di default se non esistono
+  initDefaultCategories(db);
 } catch (error) {
-  console.error("❌ Errore durante l'applicazione dello schema del database:", error);
+  console.error("❌ Errore durante l'applicazione dello schema o inizializzazione DB:", error);
 }
 
 // Chiude il database alla chiusura dell'applicazione

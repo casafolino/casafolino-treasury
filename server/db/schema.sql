@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   payment_state TEXT,
   currency TEXT,
   origin TEXT,
+  category_id INTEGER,
   synced_at TEXT
 );
 
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS payments (
   state TEXT,
   ref TEXT,
   journal_id INTEGER,
+  category_id INTEGER,
   synced_at TEXT
 );
 
@@ -38,6 +40,7 @@ CREATE TABLE IF NOT EXISTS bank_movements (
   partner_name TEXT,
   ref TEXT,
   is_reconciled INTEGER,
+  category_id INTEGER,
   synced_at TEXT
 );
 
@@ -56,6 +59,7 @@ CREATE TABLE IF NOT EXISTS categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT,
   type TEXT,
+  color TEXT,
   rules_json TEXT
 );
 
