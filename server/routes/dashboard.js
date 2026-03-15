@@ -36,7 +36,7 @@ router.get('/kpi', (req, res) => {
       SELECT SUM(amount_residual) as total 
       FROM invoices 
       WHERE type IN ('out_invoice', 'out_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
     `).get();
     const daIncassare = incassareRow.total || 0;
 
@@ -45,7 +45,7 @@ router.get('/kpi', (req, res) => {
       SELECT SUM(amount_residual) as total 
       FROM invoices 
       WHERE type IN ('in_invoice', 'in_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
     `).get();
     const daPagare = pagareRow.total || 0;
 
@@ -57,7 +57,7 @@ router.get('/kpi', (req, res) => {
       SELECT SUM(amount_residual) as total 
       FROM invoices 
       WHERE type IN ('out_invoice', 'out_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       AND due_date <= ?
     `).get(next30Days);
     const prevIncassi = prevIncassiRow.total || 0;
@@ -67,7 +67,7 @@ router.get('/kpi', (req, res) => {
       SELECT SUM(amount_residual) as total 
       FROM invoices 
       WHERE type IN ('in_invoice', 'in_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       AND due_date <= ?
     `).get(next30Days);
     const prevSpese = prevSpeseRow.total || 0;
@@ -118,7 +118,7 @@ router.get('/cashflow-chart', (req, res) => {
       SELECT due_date as date, SUM(amount_residual) as daily_in
       FROM invoices
       WHERE type IN ('out_invoice', 'out_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       AND due_date > ? AND due_date <= ?
       GROUP BY due_date
     `).all(todayStr, future30);
@@ -128,7 +128,7 @@ router.get('/cashflow-chart', (req, res) => {
       SELECT due_date as date, SUM(amount_residual) as daily_out
       FROM invoices
       WHERE type IN ('in_invoice', 'in_refund') 
-      AND payment_state NOT IN ('paid', 'reversed')
+      AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       AND due_date > ? AND due_date <= ?
       GROUP BY due_date
     `).all(todayStr, future30);
@@ -192,7 +192,7 @@ router.get('/top-receivables', (req, res) => {
     const invoices = db.prepare(`
       SELECT id, partner_name as partner, amount_residual as amount, due_date, date
       FROM invoices
-      WHERE type IN ('out_invoice', 'out_refund') AND payment_state NOT IN ('paid', 'reversed') AND amount_residual > 0
+      WHERE type IN ('out_invoice', 'out_refund') AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       ORDER BY amount_residual DESC
       LIMIT 5
     `).all();
@@ -209,7 +209,7 @@ router.get('/top-payables', (req, res) => {
     const invoices = db.prepare(`
       SELECT id, partner_name as partner, amount_residual as amount, due_date, date
       FROM invoices
-      WHERE type IN ('in_invoice', 'in_refund') AND payment_state NOT IN ('paid', 'reversed') AND amount_residual > 0
+      WHERE type IN ('in_invoice', 'in_refund') AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
       ORDER BY amount_residual DESC
       LIMIT 5
     `).all();

@@ -103,7 +103,7 @@ router.post('/weekly', (req, res) => {
         const saldoCassa = cassaStatus?.saldo || 0;
 
         // Estrazione Scaduto
-        const scadutoRows = db.prepare(`SELECT SUM(amount_residual) as sum FROM invoices WHERE type IN ('out_invoice') AND due_date < date('now') AND amount_residual > 0`).get();
+        const scadutoRows = db.prepare(`SELECT SUM(amount_residual) as sum FROM invoices WHERE type IN ('out_invoice') AND due_date < date('now') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial')`).get();
         const scaduto = scadutoRows?.sum || 0;
 
         doc.fontSize(16).font('Helvetica-Bold').fillColor('#1F2937').text('KPI Principali');
@@ -122,7 +122,7 @@ router.post('/weekly', (req, res) => {
         const uscite7gg = db.prepare(`
             SELECT partner_name, due_date, amount_residual 
             FROM invoices 
-            WHERE type IN ('in_invoice') AND payment_state NOT IN ('paid', 'reversed') AND amount_residual > 0
+            WHERE type IN ('in_invoice') AND payment_state IN ('not_paid', 'partial') AND amount_residual > 0
             AND due_date BETWEEN date('now') AND date('now', '+7 days')
             ORDER BY due_date ASC LIMIT 10
         `).all();
@@ -170,14 +170,14 @@ router.post('/monthly', (req, res) => {
 
         doc.fontSize(16).font('Helvetica-Bold').text('Top 10 Debiti Aperti (Uscite)');
         doc.moveDown(0.5);
-        const topUscite = db.prepare(`SELECT partner_name, amount_residual FROM invoices WHERE type IN ('in_invoice') AND amount_residual > 0 ORDER BY amount_residual DESC LIMIT 10`).all();
+        const topUscite = db.prepare(`SELECT partner_name, amount_residual FROM invoices WHERE type IN ('in_invoice') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial') ORDER BY amount_residual DESC LIMIT 10`).all();
         topUscite.forEach(u => doc.fontSize(10).font('Helvetica').text(`- ${u.partner_name}: ${new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(u.amount_residual)}`));
 
         doc.moveDown(2);
         
         doc.fontSize(16).font('Helvetica-Bold').text('Top 10 Crediti Aperti (Entrate)');
         doc.moveDown(0.5);
-        const topEntrate = db.prepare(`SELECT partner_name, amount_residual FROM invoices WHERE type IN ('out_invoice') AND amount_residual > 0 ORDER BY amount_residual DESC LIMIT 10`).all();
+        const topEntrate = db.prepare(`SELECT partner_name, amount_residual FROM invoices WHERE type IN ('out_invoice') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial') ORDER BY amount_residual DESC LIMIT 10`).all();
         topEntrate.forEach(u => doc.fontSize(10).font('Helvetica').text(`- ${u.partner_name}: ${new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(u.amount_residual)}`));
 
         doc.moveDown(3);

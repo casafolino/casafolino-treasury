@@ -17,7 +17,7 @@ router.get('/kpi', (req, res) => {
     const scadutoRow = db.prepare(`
       SELECT SUM(amount_residual) as total 
       FROM invoices 
-      WHERE amount_residual > 0 
+      WHERE amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
       AND due_date < ?
     `).get(todayStr);
     const totaleScaduto = scadutoRow.total || 0;
@@ -26,7 +26,7 @@ router.get('/kpi', (req, res) => {
     const numScaduteRow = db.prepare(`
       SELECT COUNT(id) as count 
       FROM invoices 
-      WHERE amount_residual > 0 
+      WHERE amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
       AND due_date < ?
     `).get(todayStr);
     const numScadute = numScaduteRow.count || 0;
@@ -36,7 +36,7 @@ router.get('/kpi', (req, res) => {
     const inScadenza7ggRow = db.prepare(`
       SELECT SUM(amount_residual) as total 
       FROM invoices 
-      WHERE amount_residual > 0 
+      WHERE amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
       AND due_date >= ? AND due_date <= ?
     `).get(todayStr, next7Days);
     const inScadenza7gg = inScadenza7ggRow.total || 0;
@@ -74,7 +74,7 @@ router.get('/', (req, res) => {
              amount_total, amount_residual, type, payment_state, origin,
              CAST(julianday(?) - julianday(due_date) AS INTEGER) as days_late
       FROM invoices
-      WHERE amount_residual > 0
+      WHERE amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
     `;
     const params = [todayStr];
 
@@ -126,7 +126,7 @@ router.get('/export', (req, res) => {
              type as "Tipo", payment_state as "Stato", 
              CAST(julianday(?) - julianday(due_date) AS INTEGER) as "Giorni_Ritardo_Anticipo"
       FROM invoices
-      WHERE amount_residual > 0
+      WHERE amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
       ORDER BY due_date ASC
     `;
     const invoices = db.prepare(query).all(todayStr);
@@ -163,7 +163,7 @@ router.get('/partner/:id', (req, res) => {
       SELECT id, origin, date, due_date, amount_total, amount_residual, type,
              CAST(julianday(?) - julianday(due_date) AS INTEGER) as days_late
       FROM invoices
-      WHERE partner_id = ? AND amount_residual > 0
+      WHERE partner_id = ? AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial')
       ORDER BY due_date ASC
     `).all(todayStr, partnerId);
     
@@ -171,7 +171,7 @@ router.get('/partner/:id', (req, res) => {
     const exposureRow = db.prepare(`
       SELECT SUM(amount_residual) as total
       FROM invoices
-      WHERE partner_id = ? AND amount_residual > 0 AND type IN ('out_invoice', 'out_refund')
+      WHERE partner_id = ? AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial') AND type IN ('out_invoice', 'out_refund')
     `).get(partnerId);
     const totalExposure = exposureRow.total || 0;
 

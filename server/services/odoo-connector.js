@@ -183,7 +183,7 @@ class OdooConnector {
   async syncPayments() {
     let imported = 0, updated = 0;
     try {
-      const fields = ['id', 'amount', 'date', 'payment_type', 'partner_id', 'state', 'ref', 'journal_id'];
+      const fields = ['id', 'amount', 'date', 'payment_type', 'partner_id', 'state', 'name', 'journal_id'];
       const domain = [['state', '=', 'posted']];
       
       const payments = await this.searchRead('account.payment', domain, fields);
@@ -215,7 +215,7 @@ class OdooConnector {
             pay.partner_id ? pay.partner_id[0] : null,
             pay.partner_id ? pay.partner_id[1] : null,
             pay.state || '',
-            pay.ref || '',
+            pay.name || '',
             pay.journal_id ? pay.journal_id[0] : null
           );
 

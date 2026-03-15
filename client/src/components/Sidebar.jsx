@@ -1,27 +1,29 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Wallet, 
-  TrendingUp, 
-  Clock, 
-  CreditCard, 
-  Tags, 
-  GitBranch, 
-  FileText, 
-  Settings 
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Wallet,
+  TrendingUp,
+  CalendarDays,
+  Users,
+  ArrowDownFromLine,
+  Tags,
+  FlaskConical,
+  FileSpreadsheet,
+  Settings
 } from 'lucide-react';
 
 const menuItems = [
-  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/cassa', label: 'Posizione Cassa', icon: Wallet },
-  { path: '/forecast', label: 'Forecast', icon: TrendingUp },
-  { path: '/scadenziario', label: 'Scadenziario', icon: Clock },
-  { path: '/pagamenti', label: 'Pagamenti', icon: CreditCard },
-  { path: '/categorie', label: 'Categorie', icon: Tags },
-  { path: '/scenari', label: 'Scenari', icon: GitBranch },
-  { path: '/report', label: 'Report', icon: FileText },
-  { path: '/impostazioni', label: 'Impostazioni', icon: Settings },
+  { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { label: 'Posizione Cassa', path: '/cassa', icon: Wallet },
+  { label: 'Cash Flow Forecast', path: '/forecast', icon: TrendingUp },
+  { label: 'Scadenziario (AR)', path: '/scadenziario', icon: CalendarDays },
+  { label: 'Partitario', path: '/partitario', icon: Users },
+  { label: 'Pagamenti (AP)', path: '/pagamenti', icon: ArrowDownFromLine },
+  { label: 'Categorie & Regole', path: '/categorie', icon: Tags },
+  { label: 'Scenari What-If', path: '/scenari', icon: FlaskConical },
+  { label: 'Reportistica', path: '/report', icon: FileSpreadsheet },
+  { label: 'Impostazioni', path: '/settings', icon: Settings },
 ];
 
 const Sidebar = () => {

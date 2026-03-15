@@ -14,7 +14,7 @@ router.get('/kpi', (req, res) => {
                 SUM(amount_residual) as total, 
                 COUNT(id) as count 
             FROM invoices 
-            WHERE type IN ('in_invoice') AND amount_residual > 0 AND due_date < date('now')
+            WHERE type IN ('in_invoice') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial') AND due_date < date('now')
         `).get();
         kpi.totale_scaduto = scadutoRow?.total || 0;
         kpi.num_scadute = scadutoRow?.count || 0;
@@ -23,7 +23,7 @@ router.get('/kpi', (req, res) => {
         const inScadenzaRow = db.prepare(`
             SELECT SUM(amount_residual) as total 
             FROM invoices 
-            WHERE type IN ('in_invoice') AND amount_residual > 0 AND due_date BETWEEN date('now') AND date('now', '+7 days')
+            WHERE type IN ('in_invoice') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial') AND due_date BETWEEN date('now') AND date('now', '+7 days')
         `).get();
         kpi.importo_7gg = inScadenzaRow?.total || 0;
 
@@ -59,7 +59,7 @@ router.get('/partner/:id', (req, res) => {
 router.get('/', (req, res) => {
     try {
         const { state, search } = req.query;
-        let query = "SELECT * FROM invoices WHERE type IN ('in_invoice') AND amount_residual > 0";
+        let query = "SELECT * FROM invoices WHERE type IN ('in_invoice') AND amount_residual > 0 AND payment_state IN ('not_paid', 'partial')";
         const params = [];
 
         if (state === 'Scadute') {

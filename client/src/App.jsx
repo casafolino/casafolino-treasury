@@ -9,16 +9,8 @@ import Scenari from './pages/Scenari';
 import Report from './pages/Report';
 import Impostazioni from './pages/Impostazioni';
 import Pagamenti from './pages/Pagamenti';
-
-// Placeholder Pages components
-const PlaceholderPage = ({ title }) => (
-  <div className="p-8">
-    <h1 className="text-3xl font-serif text-olive mb-6">{title}</h1>
-    <div className="bg-white rounded p-6 shadow-sm border border-gray-100">
-      <p className="text-charcoal/70">Sezione {title} in fase di sviluppo.</p>
-    </div>
-  </div>
-);
+import PosizioneCassa from './pages/PosizioneCassa';
+import Partitario from './pages/Partitario';
 
 const App = () => {
   return (
@@ -28,9 +20,10 @@ const App = () => {
         <main className="flex-1 ml-64">
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/cassa" element={<PlaceholderPage title="Posizione Cassa" />} />
+            <Route path="/cassa" element={<PosizioneCassa />} />
             <Route path="/forecast" element={<Forecast />} />
             <Route path="/scadenziario" element={<Scadenziario />} />
+            <Route path="/partitario" element={<Partitario />} />
             <Route path="/pagamenti" element={<Pagamenti />} />
             <Route path="/categorie" element={<Categorie />} />
             <Route path="/scenari" element={<Scenari />} />

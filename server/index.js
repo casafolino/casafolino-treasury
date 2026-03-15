@@ -12,9 +12,11 @@ import categoriesRoutes from './routes/categories.js';
 import scenariosRoutes from './routes/scenarios.js';
 import recurringCostsRoutes from './routes/recurring-costs.js';
 import reportsRoutes from './routes/reports.js';
-import notificationsRoutes from './routes/notifications.js';
+import nRoutes from './routes/notifications.js';
 import payablesRoutes from './routes/payables.js';
 import dunningRoutes from './routes/dunning.js';
+import cassaRoutes from './routes/cassa.js';
+import partnersRoutes from './routes/partners.js';
 import syncScheduler from './services/sync-scheduler.js';
 
 // Load environment variables
@@ -36,9 +38,11 @@ app.use('/api/categories', categoriesRoutes);
 app.use('/api/scenarios', scenariosRoutes);
 app.use('/api/recurring-costs', recurringCostsRoutes);
 app.use('/api/reports', reportsRoutes);
-app.use('/api/notifications', notificationsRoutes);
+app.use('/api/notifications', nRoutes);
 app.use('/api/payables', payablesRoutes);
 app.use('/api/dunning', dunningRoutes);
+app.use('/api/cassa', cassaRoutes);
+app.use('/api/partners', partnersRoutes);
 
 // Verifica di health check
 app.get('/api/health', (req, res) => {

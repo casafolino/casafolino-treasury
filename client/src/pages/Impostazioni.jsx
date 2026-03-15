@@ -3,10 +3,10 @@ import { RefreshCw, Play, CheckCircle2, XCircle, Clock, Plus, Edit2, Trash2, Tag
 
 const Impostazioni = () => {
   const [config, setConfig] = useState({
-    url: 'https://b2b.casafolino.com',
-    db: 'casafolino',
-    user: 'admin',
-    apiKey: ''
+    url: 'https://erp.casafolino.com',
+    db: 'folinofood',
+    user: 'antonio@casafolino.com',
+    apiKey: '2dc3ebf0b251e000b144a21fa5c1e61444d7e9d4'
   });
 
   const [testStatus, setTestStatus] = useState(null); // 'success', 'error', 'loading', null
