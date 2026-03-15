@@ -63,6 +63,15 @@ CREATE TABLE IF NOT EXISTS categories (
   rules_json TEXT
 );
 
+CREATE TABLE IF NOT EXISTS scenarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT,
+  is_base INTEGER DEFAULT 0,
+  modifications_json TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS recurring_costs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT,

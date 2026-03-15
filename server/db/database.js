@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initDefaultCategories from './init-categories.js';
+import { initBaseScenario } from './init-scenarios.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +23,9 @@ try {
   
   // Popola categorie di default se non esistono
   initDefaultCategories(db);
+  
+  // Popola scenario base se non esiste
+  initBaseScenario(db);
 } catch (error) {
   console.error("❌ Errore durante l'applicazione dello schema o inizializzazione DB:", error);
 }

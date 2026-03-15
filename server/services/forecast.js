@@ -18,7 +18,7 @@ const getProbabilityFactor = (dso) => {
 };
 
 // Forecast logic
-export const generateForecast = (horizonDays) => {
+export const generateForecast = (horizonDays, scenarioModifications = []) => {
   const today = new Date().toISOString().split('T')[0];
   const endDate = addDays(today, horizonDays);
 
@@ -27,30 +27,91 @@ export const generateForecast = (horizonDays) => {
   let currentBalance = balanceRow.saldo || 0;
 
   // 2. Fetch expected IN (out_invoice, out_refund) with partner DSO
-  const inInvoices = db.prepare(`
+  let inInvoices = db.prepare(`
     SELECT i.id, i.due_date, i.amount_residual, i.type, i.partner_id, i.partner_name, i.origin,
            (SELECT AVG(julianday(due_date) - julianday(date)) FROM invoices WHERE partner_id = i.partner_id AND type = 'out_invoice') as partner_dso
     FROM invoices i
     WHERE i.type IN ('out_invoice', 'out_refund')
     AND i.payment_state NOT IN ('paid', 'reversed')
     AND i.amount_residual > 0
-    AND i.due_date >= ? AND i.due_date <= ?
-  `).all(today, endDate);
+  `).all(); // Take all, filter logic later because delays might shift dates into the window
 
   // 3. Fetch expected OUT (in_invoice, in_refund)
-  const outInvoices = db.prepare(`
+  let outInvoices = db.prepare(`
     SELECT id, due_date, amount_residual, type, partner_name, origin
     FROM invoices
     WHERE type IN ('in_invoice', 'in_refund')
     AND payment_state NOT IN ('paid', 'reversed')
     AND amount_residual > 0
-    AND due_date >= ? AND due_date <= ?
-  `).all(today, endDate);
+  `).all();
 
   // 4. Fetch recurring costs
-  const recurringCosts = db.prepare(`
+  let recurringCosts = db.prepare(`
     SELECT * FROM recurring_costs
   `).all();
+
+  // ----- APPLY SCENARIO MODIFICATIONS -----
+  if (scenarioModifications && scenarioModifications.length > 0) {
+      scenarioModifications.forEach(mod => {
+          try {
+              if (mod.type === 'delay_customer') {
+                  inInvoices.forEach(inv => {
+                      if (inv.partner_name && inv.partner_name.includes(mod.partner_name)) {
+                          inv.due_date = addDays(inv.due_date, parseInt(mod.days || 0));
+                      }
+                  });
+              } else if (mod.type === 'variance_revenue') {
+                  const varianceMult = 1 + (parseFloat(mod.percent) / 100);
+                  inInvoices.forEach(inv => {
+                      // Selezioniamo un periodo se specificato, altrimenti sempre
+                      let inPeriod = true;
+                      if (mod.start_date && mod.end_date) {
+                           inPeriod = inv.due_date >= mod.start_date && inv.due_date <= mod.end_date;
+                      }
+                      if (inPeriod) {
+                           inv.amount_residual = inv.amount_residual * varianceMult;
+                      }
+                  });
+              } else if (mod.type === 'add_recurring') {
+                  recurringCosts.push({
+                      id: 'scen-' + Math.random(),
+                      name: mod.name,
+                      amount: parseFloat(mod.amount),
+                      frequency: mod.frequency,
+                      // For simplicity we treat them as active
+                  });
+              } else if (mod.type === 'remove_recurring') {
+                  recurringCosts = recurringCosts.filter(rc => rc.id.toString() !== mod.recurring_cost_id.toString());
+              } else if (mod.type === 'one_time_investment') {
+                  outInvoices.push({
+                      id: 'invest-' + Math.random(),
+                      due_date: mod.date,
+                      amount_residual: parseFloat(mod.amount),
+                      type: 'in_invoice',
+                      partner_name: 'Investimento Scenario',
+                      origin: mod.description
+                  });
+              } else if (mod.type === 'delay_supplier') {
+                  outInvoices.forEach(inv => {
+                      if (inv.partner_name && inv.partner_name.includes(mod.partner_name)) {
+                          inv.due_date = addDays(inv.due_date, parseInt(mod.days || 0));
+                      }
+                  });
+              } else if (mod.type === 'stress_inflows') {
+                  const percentAffected = parseFloat(mod.percent_customers) / 100;
+                  const delayDays = parseInt(mod.delay_days || 0);
+                  // Apply to a simple percentage subset
+                  const sliceIndex = Math.floor(inInvoices.length * percentAffected);
+                  for (let i = 0; i < sliceIndex; i++) {
+                      inInvoices[i].due_date = addDays(inInvoices[i].due_date, delayDays);
+                  }
+              }
+          } catch(e) {
+              console.error("Error applying scenario modification", mod, e);
+          }
+      });
+  }
+  // ----------------------------------------
 
   // Initialize daily map
   const dailyMap = new Map();
@@ -65,7 +126,7 @@ export const generateForecast = (horizonDays) => {
     });
   }
 
-  // Populate map with IN
+  // Populate map with IN (filter by horizon)
   inInvoices.forEach(inv => {
     let dDate = inv.due_date < today ? today : inv.due_date; // Scadute messe a oggi
     if (dailyMap.has(dDate)) {
@@ -82,7 +143,7 @@ export const generateForecast = (horizonDays) => {
     }
   });
 
-  // Populate map with OUT
+  // Populate map with OUT (filter by horizon)
   outInvoices.forEach(inv => {
     let dDate = inv.due_date < today ? today : inv.due_date; // Scadute messe a oggi
     if (dailyMap.has(dDate)) {

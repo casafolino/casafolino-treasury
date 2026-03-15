@@ -9,6 +9,7 @@ import dashboardRoutes from './routes/dashboard.js';
 import receivablesRoutes from './routes/receivables.js';
 import forecastRoutes from './routes/forecast.js';
 import categoriesRoutes from './routes/categories.js';
+import scenariosRoutes from './routes/scenarios.js';
 import syncScheduler from './services/sync-scheduler.js';
 
 // Load environment variables
@@ -27,6 +28,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/receivables', receivablesRoutes);
 app.use('/api/forecast', forecastRoutes);
 app.use('/api/categories', categoriesRoutes);
+app.use('/api/scenarios', scenariosRoutes);
 
 // Verifica di health check
 app.get('/api/health', (req, res) => {

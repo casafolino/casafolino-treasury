@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Scadenziario from './pages/Scadenziario';
 import Forecast from './pages/Forecast';
 import Categorie from './pages/Categorie';
+import Scenari from './pages/Scenari';
 import Impostazioni from './pages/Impostazioni';
 
 // Placeholder Pages components
@@ -30,7 +31,7 @@ const App = () => {
             <Route path="/scadenziario" element={<Scadenziario />} />
             <Route path="/pagamenti" element={<PlaceholderPage title="Pagamenti" />} />
             <Route path="/categorie" element={<Categorie />} />
-            <Route path="/scenari" element={<PlaceholderPage title="Scenari" />} />
+            <Route path="/scenari" element={<Scenari />} />
             <Route path="/report" element={<PlaceholderPage title="Report" />} />
             <Route path="/impostazioni" element={<Impostazioni />} />
           </Routes>
