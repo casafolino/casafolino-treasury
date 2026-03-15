@@ -10,6 +10,7 @@ import receivablesRoutes from './routes/receivables.js';
 import forecastRoutes from './routes/forecast.js';
 import categoriesRoutes from './routes/categories.js';
 import scenariosRoutes from './routes/scenarios.js';
+import recurringCostsRoutes from './routes/recurring-costs.js';
 import syncScheduler from './services/sync-scheduler.js';
 
 // Load environment variables
@@ -29,6 +30,7 @@ app.use('/api/receivables', receivablesRoutes);
 app.use('/api/forecast', forecastRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/scenarios', scenariosRoutes);
+app.use('/api/recurring-costs', recurringCostsRoutes);
 
 // Verifica di health check
 app.get('/api/health', (req, res) => {

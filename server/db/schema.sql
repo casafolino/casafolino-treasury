@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS recurring_costs (
   name TEXT,
   amount REAL,
   frequency TEXT,
+  payment_day INTEGER,
   start_date TEXT,
   end_date TEXT,
   category_id INTEGER,

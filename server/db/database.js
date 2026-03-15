@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initDefaultCategories from './init-categories.js';
+import initDefaultRecurringCosts from './init-recurring-costs.js';
 import { initBaseScenario } from './init-scenarios.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,6 +24,9 @@ try {
   
   // Popola categorie di default se non esistono
   initDefaultCategories(db);
+  
+  // Popola costi ricorrenti base di CasaFolino
+  initDefaultRecurringCosts(db);
   
   // Popola scenario base se non esiste
   initBaseScenario(db);

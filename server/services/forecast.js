@@ -153,19 +153,53 @@ export const generateForecast = (horizonDays, scenarioModifications = []) => {
     }
   });
 
-  // Distribute recurring costs (simplified: daily prorata based on frequency)
-  // For 'monthly', add cost/30 each day.
+  // Distribute recurring costs exactly on payment days
   recurringCosts.forEach(rc => {
-    let dailyCost = 0;
-    if (rc.frequency === 'monthly') dailyCost = rc.amount / 30;
-    else if (rc.frequency === 'yearly') dailyCost = rc.amount / 365;
-    else if (rc.frequency === 'weekly') dailyCost = rc.amount / 7;
-    
+    // If there's an end date and we're past it, ignore.
+    // We iterate through every day of the forecast horizon.
     for (let d = 0; d <= horizonDays; d++) {
       const dStr = addDays(today, d);
-      if (dailyMap.has(dStr)) {
-        dailyMap.get(dStr).outTotal += dailyCost;
-        dailyMap.get(dStr).invoicesOut.push({ id: `rc-${rc.id}`, origin: rc.name, amount_residual: dailyCost, isRecurring: true });
+      
+      // Check boundaries
+      if (rc.start_date && dStr < rc.start_date) continue;
+      if (rc.end_date && dStr > rc.end_date) continue;
+
+      let shouldApplyToday = false;
+      const dObj = new Date(dStr);
+      const year = dObj.getFullYear();
+      const month = dObj.getMonth() + 1; // 1-12
+      const dayOfMonth = dObj.getDate();
+      const dayOfWeek = dObj.getDay();
+
+      // Normalize payment day (cap max 28 to avoid month length issues)
+      const pDay = rc.payment_day ? Math.min(parseInt(rc.payment_day), 28) : 1;
+
+      if (rc.frequency === 'Mensile') {
+          shouldApplyToday = (dayOfMonth === pDay);
+      } else if (rc.frequency === 'Trimestrale') {
+          // Ex: March, June, Sept, Dec
+          shouldApplyToday = (dayOfMonth === pDay && (month % 3 === 0));
+      } else if (rc.frequency === 'Semestrale') {
+          shouldApplyToday = (dayOfMonth === pDay && (month % 6 === 0));
+      } else if (rc.frequency === 'Annuale') {
+          shouldApplyToday = (dayOfMonth === pDay && month === 12); // Assume End of year
+      } else if (rc.frequency === 'Settimanale') {
+          // Assume payment_day 1-7 (1=Monday, 7=Sunday)
+          const adjustedDOW = dayOfWeek === 0 ? 7 : dayOfWeek;
+          shouldApplyToday = (adjustedDOW === (pDay <= 7 ? pDay : 1));
+      } else {
+          // Fallback legacy behavior (spread daily) if unknown frequency
+          if (dailyMap.has(dStr)) {
+             const fallbackCost = rc.amount / 30;
+             dailyMap.get(dStr).outTotal += fallbackCost;
+             dailyMap.get(dStr).invoicesOut.push({ id: `rc-${rc.id}`, origin: rc.name, amount_residual: fallbackCost, isRecurring: true });
+          }
+          continue;
+      }
+
+      if (shouldApplyToday && dailyMap.has(dStr)) {
+          dailyMap.get(dStr).outTotal += rc.amount;
+          dailyMap.get(dStr).invoicesOut.push({ id: `rc-${rc.id}`, origin: rc.name, amount_residual: rc.amount, isRecurring: true });
       }
     }
   });
