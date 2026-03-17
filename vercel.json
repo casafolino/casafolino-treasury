@@ -1,5 +1,4 @@
 {
-  "buildCommand": "npm install && npm run build --workspace=client",
-  "outputDirectory": "client/dist",
-  "framework": "vite"
+  "buildCommand": "npm run build --workspace=client",
+  "outputDirectory": "client/dist"
 }
