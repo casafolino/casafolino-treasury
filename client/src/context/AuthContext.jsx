@@ -2,47 +2,34 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuthContext = createContext();
 
-export const useAuth = () => useContext(AuthContext);
-
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem('treasury_token'));
-  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(localStorage.getItem('auth_token'));
+  const [isAuthenticated, setIsAuthenticated] = useState(!!token);
 
   useEffect(() => {
-    const verifyToken = async () => {
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await fetch('http://localhost:3001/api/auth/verify', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!res.ok) {
-          logout(); // token scaduto o invalido
-        }
-      } catch (e) {
-        logout();
-      } finally {
-        setLoading(false);
-      }
-    };
-    verifyToken();
+    if (token) {
+      localStorage.setItem('auth_token', token);
+      setIsAuthenticated(true);
+    } else {
+      localStorage.removeItem('auth_token');
+      setIsAuthenticated(false);
+    }
   }, [token]);
 
-  const login = (newToken) => {
-    localStorage.setItem('treasury_token', newToken);
-    setToken(newToken);
-  };
-
-  const logout = () => {
-    localStorage.removeItem('treasury_token');
-    setToken(null);
-  };
+  const login = (newToken) => setToken(newToken);
+  const logout = () => setToken(null);
 
   return (
-    <AuthContext.Provider value={{ token, login, logout, loading }}>
+    <AuthContext.Provider value={{ token, isAuthenticated, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth deve essere usato dentro AuthProvider');
+  }
+  return context;
 };

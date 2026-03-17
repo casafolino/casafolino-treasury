@@ -1,10 +1,28 @@
 {
-  "buildCommand": "npm run build --workspace=client",
-  "outputDirectory": "client/dist",
-  "rewrites": [
+  "version": 2,
+  "buildCommand": "npm install",
+  "outputDirectory": ".",
+  "env": {
+    "ODOO_URL": "@odoo_url",
+    "ODOO_DB": "@odoo_db",
+    "ODOO_USER": "@odoo_user",
+    "ODOO_API_KEY": "@odoo_api_key",
+    "APP_PASSWORD": "@app_password",
+    "JWT_SECRET": "@jwt_secret"
+  },
+  "functions": {
+    "server/index.js": {
+      "runtime": "nodejs20.x"
+    }
+  },
+  "routes": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "src": "/api/(.*)",
+      "dest": "/server/index.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/client/dist/$1"
     }
   ]
 }
